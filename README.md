@@ -6,6 +6,20 @@ See health, armor and recent damage above the mob you are looking at.
 
 The red section shows current and maximum health. A lighter trail shows recent damage. The silver section appears when a mob has armor.
 
+## Screenshots
+
+### Health
+
+![A cow at full health with a red bar reading 10/10](screenshots/health.png)
+
+### Health and armor
+
+![A husk wearing a diamond chestplate with 20/20 health and 10 armor in the silver section](screenshots/health-and-armor.png)
+
+### Recent damage
+
+![The same cow at 6/10 health with a lighter red trail fading into the dark background](screenshots/recent-damage.png)
+
 ## Installation
 
 This WebAssembly mod targets Horizon for Minecraft 26.4.1. Install the built `.hmod` in your instance's `horizon-mods/` folder and enable it in the launcher.
