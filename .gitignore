@@ -1,0 +1,22 @@
+# Local notes, design assets and development tools
+.agents/
+/tools/
+/docs/
+*.[mM][dD]
+!/README.md
+
+# Horizon SDK and build output
+/.horizon/
+/target/
+/dist/
+/mod.wasm
+*.hmod
+*.log
+*.exe
+*.dll
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

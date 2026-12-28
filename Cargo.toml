@@ -1,0 +1,13 @@
+[package]
+name = "mod-dmyxs-mob-health-bars"
+version = "0.7.0"
+edition = "2024"
+authors = ["dmyx"]
+license = "MIT"
+description = "Health and armor bars for the visible mob nearest your crosshair."
+
+[dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[package.metadata.horizon]
+sdk = "32847fd831fbc510add5a2596e3350a8df2d0790"
