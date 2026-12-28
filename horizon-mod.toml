@@ -1,0 +1,10 @@
+id = "dmyxs_mob_health_bars"
+name = "dmyx's Mob Health Bars"
+version = "0.7.0"
+description = "See health, armor and recent damage above one visible mob near your crosshair."
+authors = ["dmyx"]
+license = "MIT"
+license_url = "https://opensource.org/license/mit"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
