@@ -1,6 +1,6 @@
 id = "dmyxs_mob_health_bars"
 name = "dmyx's Mob Health Bars"
-version = "0.7.0"
+version = "0.7.1"
 description = "See health, armor and recent damage above one visible mob near your crosshair."
 authors = ["dmyx"]
 license = "MIT"

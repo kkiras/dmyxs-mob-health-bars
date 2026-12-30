@@ -6,6 +6,8 @@ See health, armor and recent damage above the mob you are looking at.
 
 The red section shows current and maximum health. A lighter trail shows recent damage. The silver section appears when a mob has armor.
 
+Under low ceilings or tree canopies, the bar stays visible at 60% opacity while you can see the mob.
+
 ## Screenshots
 
 ### Health
@@ -19,6 +21,10 @@ The red section shows current and maximum health. A lighter trail shows recent d
 ### Recent damage
 
 ![The same cow at 6/10 health with a lighter red trail fading into the dark background](screenshots/recent-damage.png)
+
+### Mob name
+
+![A husk with its name above the health and armor bar](screenshots/mob-name-enabled.png)
 
 ## Installation
 

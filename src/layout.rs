@@ -204,9 +204,22 @@ impl Frame {
 pub fn anchored([x, y]: [f32; 2]) -> Rect {
     [x - 45., y - 16., 90., 16.]
 }
+pub fn tint(color: u32, covered: bool) -> u32 {
+    if covered {
+        // Keep 60% opacity under cover.
+        (color & 0x00ffffff) | 0x99000000
+    } else {
+        color
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ceiling_opacity() {
+        assert_eq!(tint(0xffe33931, true), 0x99e33931);
+        assert_eq!(tint(0xffe33931, false), 0xffe33931);
+    }
     #[test]
     fn invalid() {
         for (h, m) in [(0., 20.), (1., 0.), (f32::NAN, 5.), (5., f32::INFINITY)] {

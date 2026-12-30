@@ -93,11 +93,20 @@ pub fn draw(
     let size = d.size();
     let Some((point, pick)) = picks.iter().find_map(|p| {
         let point = frame.screen(p.head, size)?;
-        (clear(p.hit) && clear(p.head)).then_some((point, p))
+        // The HUD anchor can sit inside a low ceiling even when the mob is visible.
+        clear(p.hit).then_some((point, p))
     }) else {
         return;
     };
     let rect = anchored(point);
+    // A canopy can cover the projected anchor even when the mob stands at its edge.
+    // Only the body ray above decides visibility.
+    let mut top = pick.head;
+    top[1] -= 0.22;
+    let covered = !clear(pick.head)
+        || level
+            .clip(h, top, pick.head, ClipBlock::Collider, ClipFluid::None)
+            .is_some_and(|ray| !ray.miss);
     if names
         && let Some(t) = h.entity(pick.id)
         && let Some(title) = label(h, t)
@@ -122,7 +131,7 @@ pub fn draw(
         );
         *replaced = u64::from(pick.id) + 1;
     }
-    paint(d, rect, 1., &pick.info, cam.partial_tick);
+    paint(d, rect, 1., &pick.info, cam.partial_tick, covered);
 }
 
 const BACK: [u32; 4] = [0xff582330, 0xff401825, 0xff30131e, 0xff250e19];
@@ -130,7 +139,16 @@ const DAMAGE: [u32; 4] = [0xffffa18a, 0xffdb6357, 0xffa43e3e, 0xff7b2c30];
 const RED: [u32; 4] = [0xffff7560, 0xffe33931, 0xffc22028, 0xff91182a];
 const SILVER: [u32; 4] = [0xffffffff, 0xffebedf2, 0xffc9ced8, 0xff9ea6b6];
 
-fn paint(d: &mut dyn DrawContext, [x, y, w, height]: Rect, s: f32, v: &Info, partial: f32) {
+fn paint(
+    d: &mut dyn DrawContext,
+    [x, y, w, height]: Rect,
+    s: f32,
+    v: &Info,
+    partial: f32,
+    covered: bool,
+) {
+    let color = |c| tint(c, covered);
+
     let label = format!("{}/{}", number(v.hp), number(v.max));
     let armor = if v.armor > 0 {
         number(v.armor as f32)
@@ -142,7 +160,15 @@ fn paint(d: &mut dyn DrawContext, [x, y, w, height]: Rect, s: f32, v: &Info, par
     let inner = height - edge * 2.;
     let left = x + edge;
     let top = y + edge;
-    d.fill([x, y, w, height], 0xff19111c);
+    // Avoid stacking translucent fills over a second translucent background.
+    let border = color(0xff19111c);
+    d.fill([x, y, w, edge], border);
+    d.fill([x, y + height - edge, w, edge], border);
+    d.fill([x, top, edge, inner], border);
+    d.fill([x + w - edge, top, edge, inner], border);
+    if plate > 0. {
+        d.fill([left + span, top, edge, inner], border);
+    }
     let cuts = [
         0.,
         1.,
@@ -157,7 +183,7 @@ fn paint(d: &mut dyn DrawContext, [x, y, w, height]: Rect, s: f32, v: &Info, par
         for i in 0..4 {
             d.fill(
                 [start, top + cuts[i], end - start, cuts[i + 1] - cuts[i]],
-                colors[i],
+                color(colors[i]),
             );
         }
     };
@@ -176,7 +202,7 @@ fn paint(d: &mut dyn DrawContext, [x, y, w, height]: Rect, s: f32, v: &Info, par
         band(right - plate, right, SILVER)
     }
     if v.hp < v.max {
-        d.fill([actual - 1., top + 1., 1., inner - 2.], 0xffff6754)
+        d.fill([actual - 1., top + 1., 1., inner - 2.], color(0xffff6754))
     }
     let font = s.min((span - 6. * s) / d.text_width(&label).max(1.));
     d.text_scaled(
@@ -185,7 +211,7 @@ fn paint(d: &mut dyn DrawContext, [x, y, w, height]: Rect, s: f32, v: &Info, par
             left + (4. * s).round(),
             y + ((height - 8. * font) / 2.).round(),
         ],
-        0xfffff9ed,
+        color(0xfffff9ed),
         true,
         font,
     );
@@ -197,7 +223,7 @@ fn paint(d: &mut dyn DrawContext, [x, y, w, height]: Rect, s: f32, v: &Info, par
                 right - ((plate + aw * font) / 2.).round(),
                 y + ((height - 8. * font) / 2.).round(),
             ],
-            0xff202432,
+            color(0xff202432),
             false,
             font,
         );
